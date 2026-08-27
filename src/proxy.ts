@@ -37,8 +37,7 @@ export async function proxy(request: NextRequest) {
   // Redirect to login if not authenticated
   if (
     !user &&
-    !request.nextUrl.pathname.startsWith('/login') &&
-    !request.nextUrl.pathname.startsWith('/auth')
+    !request.nextUrl.pathname.startsWith('/login')
   ) {
     const url = request.nextUrl.clone();
     url.pathname = '/login';

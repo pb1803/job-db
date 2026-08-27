@@ -1,104 +1,143 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Button from '@/components/ui/Button';
-import Input from '@/components/ui/Input';
-import Card from '@/components/ui/Card';
-import { createClient } from '@/lib/supabase/client';
+import { pinLoginAction } from '@/lib/pin-auth';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [digits, setDigits] = useState(['', '', '', '', '', '']);
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isSignUp, setIsSignUp] = useState(false);
+  const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
   const router = useRouter();
 
-  const handleSubmit = useCallback(async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  useEffect(() => {
+    inputRefs.current[0]?.focus();
+  }, []);
+
+  const handleChange = useCallback((index: number, value: string) => {
+    if (!/^\d*$/.test(value)) return;
+
+    const newDigits = [...digits];
+    newDigits[index] = value.slice(-1);
+    setDigits(newDigits);
     setError('');
-    setIsLoading(true);
 
-    try {
-      const supabase = createClient();
-      const { error: authError } = isSignUp
-        ? await supabase.auth.signUp({ email, password })
-        : await supabase.auth.signInWithPassword({ email, password });
-
-      if (authError) {
-        setError(authError.message);
-        setIsLoading(false);
-        return;
-      }
-
-      if (isSignUp) {
-        setError('Check your email for a confirmation link.');
-        setIsLoading(false);
-        return;
-      }
-
-      router.refresh();
-      router.push('/');
-    } catch {
-      setError('An unexpected error occurred');
-      setIsLoading(false);
+    if (value && index < 5) {
+      inputRefs.current[index + 1]?.focus();
     }
-  }, [email, password, isSignUp, router]);
+
+    if (newDigits.every((d) => d !== '')) {
+      const pin = newDigits.join('');
+      setIsLoading(true);
+      pinLoginAction(pin).then((result) => {
+        if (result?.error) {
+          setError(result.error);
+          setDigits(['', '', '', '', '', '']);
+          setIsLoading(false);
+          inputRefs.current[0]?.focus();
+        }
+      }).catch(() => {
+        router.refresh();
+      });
+    }
+  }, [digits, router]);
+
+  const handleKeyDown = useCallback((index: number, e: React.KeyboardEvent) => {
+    if (e.key === 'Backspace' && !digits[index] && index > 0) {
+      inputRefs.current[index - 1]?.focus();
+    }
+  }, [digits]);
+
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    e.preventDefault();
+    const pasted = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6);
+    if (!pasted) return;
+
+    const newDigits = [...digits];
+    for (let i = 0; i < 6; i++) {
+      newDigits[i] = pasted[i] || '';
+    }
+    setDigits(newDigits);
+    setError('');
+
+    const nextEmpty = newDigits.findIndex((d) => d === '');
+    const focusIndex = nextEmpty === -1 ? 5 : nextEmpty;
+    inputRefs.current[focusIndex]?.focus();
+
+    if (newDigits.every((d) => d !== '')) {
+      const pin = newDigits.join('');
+      setIsLoading(true);
+      pinLoginAction(pin).then((result) => {
+        if (result?.error) {
+          setError(result.error);
+          setDigits(['', '', '', '', '', '']);
+          setIsLoading(false);
+          inputRefs.current[0]?.focus();
+        }
+      }).catch(() => {
+        router.refresh();
+      });
+    }
+  }, [digits, router]);
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-      <Card className="w-full max-w-md p-8">
+      <div className="bg-white border border-gray-200 rounded-lg shadow-sm w-full max-w-sm p-8">
         <div className="text-center mb-8">
           <h1 className="text-2xl font-bold text-gray-900">Job Tracker</h1>
-          <p className="mt-2 text-sm text-gray-500">
-            {isSignUp ? 'Create your account' : 'Sign in to your account'}
-          </p>
+          <p className="mt-2 text-sm text-gray-500">Enter your PIN</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <Input
-            label="Email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-          />
-          <Input
-            label="Password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Your password"
-            minLength={6}
-          />
-
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
-          )}
-
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {isLoading ? 'Loading...' : isSignUp ? 'Sign Up' : 'Sign In'}
-          </Button>
-        </form>
-
-        <div className="mt-6 text-center">
-          <button
-            type="button"
-            onClick={() => {
-              setIsSignUp(!isSignUp);
-              setError('');
-            }}
-            className="text-sm text-blue-600 hover:text-blue-500"
-          >
-            {isSignUp
-              ? 'Already have an account? Sign in'
-              : "Don't have an account? Sign up"}
-          </button>
+        <div className="flex justify-center gap-3 mb-6">
+          {digits.map((digit, i) => (
+            <input
+              key={i}
+              ref={(el) => { inputRefs.current[i] = el; }}
+              type="password"
+              inputMode="numeric"
+              maxLength={1}
+              value={digit}
+              onChange={(e) => handleChange(i, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(i, e)}
+              onPaste={handlePaste}
+              disabled={isLoading}
+              className="w-12 h-14 text-center text-2xl font-bold border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
+              autoComplete="one-time-code"
+            />
+          ))}
         </div>
-      </Card>
+
+        {error && (
+          <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg text-center mb-4">{error}</p>
+        )}
+
+        <button
+          type="button"
+          onClick={() => {
+            const pin = digits.join('');
+            if (pin.length !== 6) {
+              setError('Enter all 6 digits.');
+              return;
+            }
+            setIsLoading(true);
+            pinLoginAction(pin).then((result) => {
+              if (result?.error) {
+                setError(result.error);
+                setDigits(['', '', '', '', '', '']);
+                setIsLoading(false);
+                inputRefs.current[0]?.focus();
+              }
+            }).catch(() => {
+              router.refresh();
+            });
+          }}
+          disabled={isLoading || digits.some((d) => d === '')}
+          className="w-full py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        >
+          {isLoading ? 'Unlocking...' : 'Unlock'}
+        </button>
+      </div>
     </div>
   );
 }

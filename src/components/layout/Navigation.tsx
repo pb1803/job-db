@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import LogoutButton from './LogoutButton';
+import LockButton from './LockButton';
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6' },
@@ -24,7 +24,7 @@ export default function Navigation() {
       <nav className="hidden md:flex md:flex-col md:w-64 md:fixed md:inset-y-0 bg-gray-900">
         <div className="flex items-center justify-between h-16 px-4 bg-gray-900">
           <span className="text-xl font-bold text-white">Job Tracker</span>
-          <LogoutButton />
+          <LockButton />
         </div>
         <div className="flex-1 flex flex-col pt-5 pb-4 overflow-y-auto">
           <div className="flex-1 px-3 space-y-1">
