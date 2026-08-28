@@ -1,6 +1,8 @@
 import { getApplications } from '@/lib/db';
 import Card from '@/components/ui/Card';
 import StatusBadge from '@/components/ui/StatusBadge';
+import Link from 'next/link';
+import ApplicationsFilter from '@/components/applications/ApplicationsFilter';
 import type { ApplicationStatus } from '@/lib/types';
 
 interface ApplicationsPageProps {
@@ -21,52 +23,34 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
       </div>
 
       {/* Filter */}
-      <form className="flex flex-col sm:flex-row gap-3">
-        <select
-          name="status"
-          defaultValue={params.status || ''}
-          className="px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-        >
-          <option value="">All Statuses</option>
-          <option value="Interested">Interested</option>
-          <option value="Applied">Applied</option>
-          <option value="OA">OA</option>
-          <option value="Interview">Interview</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Offer">Offer</option>
-          <option value="Withdrawn">Withdrawn</option>
-        </select>
-        <button
-          type="submit"
-          className="px-4 py-2 bg-gray-100 text-gray-900 rounded-lg hover:bg-gray-200"
-        >
-          Filter
-        </button>
-      </form>
+      <ApplicationsFilter defaultStatus={params.status} />
 
       {/* Applications List */}
       {applications.length === 0 ? (
         <Card className="p-8 text-center">
-          <p className="text-gray-500">No applications found. Add applications from company pages!</p>
+          <p className="text-slate-500">No applications found. Add applications from company pages!</p>
         </Card>
       ) : (
         <div className="space-y-3">
           {applications.map((application) => (
-            <Card key={application.id} className="p-4">
+            <Card key={application.id} className="p-4 transition-shadow hover:shadow-md">
               <div className="flex items-start justify-between">
                 <div className="flex-1 min-w-0">
-                  <h3 className="text-lg font-semibold text-gray-900">
+                  <h3 className="text-lg font-semibold text-slate-900">
                     {application.job_title}
                   </h3>
-                  <p className="text-sm text-gray-500">
+                  <Link
+                    href={`/companies/${application.company_id}`}
+                    className="text-sm text-slate-500 hover:text-blue-600 hover:underline"
+                  >
                     {application.company?.name || 'Unknown Company'}
-                  </p>
+                  </Link>
                   {application.job_url && (
                     <a
                       href={application.job_url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-sm text-blue-600 hover:underline"
+                      className="block text-sm text-blue-600 hover:underline"
                     >
                       View Job Posting
                     </a>
@@ -74,7 +58,7 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
                   <div className="flex items-center gap-2 mt-2">
                     <StatusBadge type="application" value={application.status} />
                     {application.application_date && (
-                      <span className="text-xs text-gray-500">
+                      <span className="text-xs text-slate-500">
                         Applied: {new Date(application.application_date).toLocaleDateString()}
                       </span>
                     )}
@@ -82,7 +66,7 @@ export default async function ApplicationsPage({ searchParams }: ApplicationsPag
                 </div>
               </div>
               {application.notes && (
-                <p className="mt-3 text-sm text-gray-600">{application.notes}</p>
+                <p className="mt-3 text-sm text-slate-600">{application.notes}</p>
               )}
             </Card>
           ))}

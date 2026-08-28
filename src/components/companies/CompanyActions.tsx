@@ -88,8 +88,26 @@ export default function CompanyActions({ company }: CompanyActionsProps) {
       </div>
 
       {/* Edit Modal */}
-      <Modal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false); setError(''); }} title="Edit Company">
-        <form onSubmit={handleEdit} className="space-y-4">
+      <Modal
+        isOpen={isEditOpen}
+        onClose={() => { setIsEditOpen(false); setError(''); }}
+        title="Edit Company"
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => { setIsEditOpen(false); setError(''); }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="edit-company-form" disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="edit-company-form" onSubmit={handleEdit} className="space-y-4">
           <Input
             name="name"
             label="Company Name"
@@ -100,12 +118,14 @@ export default function CompanyActions({ company }: CompanyActionsProps) {
             name="website"
             label="Website"
             type="url"
+            inputMode="url"
             defaultValue={company.website || ''}
           />
           <Input
             name="careers_url"
             label="Careers URL"
             type="url"
+            inputMode="url"
             defaultValue={company.careers_url || ''}
           />
           <Select
@@ -128,30 +148,15 @@ export default function CompanyActions({ company }: CompanyActionsProps) {
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
           )}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => { setIsEditOpen(false); setError(''); }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
         </form>
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal isOpen={isDeleteOpen} onClose={() => { setIsDeleteOpen(false); setError(''); }} title="Delete Company">
-        <div className="space-y-4">
-          <p className="text-gray-600">
-            Are you sure you want to delete <strong>{company.name}</strong>? This will also delete all associated contacts and applications.
-          </p>
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
-          )}
+      <Modal
+        isOpen={isDeleteOpen}
+        onClose={() => { setIsDeleteOpen(false); setError(''); }}
+        title="Delete Company"
+        footer={
           <div className="flex justify-end gap-3">
             <Button
               variant="secondary"
@@ -167,6 +172,15 @@ export default function CompanyActions({ company }: CompanyActionsProps) {
               {isLoading ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-slate-600">
+            Are you sure you want to delete <strong>{company.name}</strong>? This will also delete all associated contacts and applications.
+          </p>
+          {error && (
+            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
+          )}
         </div>
       </Modal>
     </>

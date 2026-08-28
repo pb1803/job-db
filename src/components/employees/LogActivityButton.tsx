@@ -61,8 +61,26 @@ export default function LogActivityButton({ employeeId }: LogActivityButtonProps
     <>
       <Button size="sm" onClick={() => setIsOpen(true)}>+ Log Activity</Button>
 
-      <Modal isOpen={isOpen} onClose={() => { setIsOpen(false); setError(''); }} title="Log Activity">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Modal
+        isOpen={isOpen}
+        onClose={() => { setIsOpen(false); setError(''); }}
+        title="Log Activity"
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => { setIsOpen(false); setError(''); }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="log-activity-form" disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Log Activity'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="log-activity-form" onSubmit={handleSubmit} className="space-y-4">
           <Select name="activity_type" label="Activity Type" options={activityTypeOptions} />
           <Input
             name="activity_date"
@@ -84,18 +102,6 @@ export default function LogActivityButton({ employeeId }: LogActivityButtonProps
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
           )}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => { setIsOpen(false); setError(''); }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Saving...' : 'Log Activity'}
-            </Button>
-          </div>
         </form>
       </Modal>
     </>

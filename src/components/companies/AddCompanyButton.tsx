@@ -63,8 +63,26 @@ export default function AddCompanyButton() {
     <>
       <Button onClick={() => setIsOpen(true)}>Add Company</Button>
 
-      <Modal isOpen={isOpen} onClose={() => { setIsOpen(false); setError(''); }} title="Add Company">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Modal
+        isOpen={isOpen}
+        onClose={() => { setIsOpen(false); setError(''); }}
+        title="Add Company"
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => { setIsOpen(false); setError(''); }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="add-company-form" disabled={isLoading}>
+              {isLoading ? 'Adding...' : 'Add Company'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="add-company-form" onSubmit={handleSubmit} className="space-y-4">
           <Input
             name="name"
             label="Company Name"
@@ -75,12 +93,14 @@ export default function AddCompanyButton() {
             name="website"
             label="Website"
             type="url"
+            inputMode="url"
             placeholder="https://google.com"
           />
           <Input
             name="careers_url"
             label="Careers URL"
             type="url"
+            inputMode="url"
             placeholder="https://google.com/careers"
           />
           <Select name="priority" label="Priority" options={priorityOptions} />
@@ -93,18 +113,6 @@ export default function AddCompanyButton() {
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
           )}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => { setIsOpen(false); setError(''); }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Adding...' : 'Add Company'}
-            </Button>
-          </div>
         </form>
       </Modal>
     </>

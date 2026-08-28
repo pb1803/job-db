@@ -59,8 +59,26 @@ export default function AddApplicationButton({ companyId }: AddApplicationButton
     <>
       <Button size="sm" onClick={() => setIsOpen(true)}>+ Add Application</Button>
 
-      <Modal isOpen={isOpen} onClose={() => { setIsOpen(false); setError(''); }} title="Add Application">
-        <form onSubmit={handleSubmit} className="space-y-4">
+      <Modal
+        isOpen={isOpen}
+        onClose={() => { setIsOpen(false); setError(''); }}
+        title="Add Application"
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => { setIsOpen(false); setError(''); }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="add-application-form" disabled={isLoading}>
+              {isLoading ? 'Adding...' : 'Add Application'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="add-application-form" onSubmit={handleSubmit} className="space-y-4">
           <Input
             name="job_title"
             label="Job Title"
@@ -71,6 +89,7 @@ export default function AddApplicationButton({ companyId }: AddApplicationButton
             name="job_url"
             label="Job URL"
             type="url"
+            inputMode="url"
             placeholder="https://..."
           />
           <Select name="status" label="Status" options={statusOptions} />
@@ -87,18 +106,6 @@ export default function AddApplicationButton({ companyId }: AddApplicationButton
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
           )}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => { setIsOpen(false); setError(''); }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Adding...' : 'Add Application'}
-            </Button>
-          </div>
         </form>
       </Modal>
     </>

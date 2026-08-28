@@ -3,6 +3,7 @@ import Card from '@/components/ui/Card';
 import StatusBadge from '@/components/ui/StatusBadge';
 import Link from 'next/link';
 import AddCompanyButton from '@/components/companies/AddCompanyButton';
+import CompaniesFilters from '@/components/companies/CompaniesFilters';
 import type { CompanyStatus } from '@/lib/types';
 
 interface CompaniesPageProps {
@@ -26,38 +27,7 @@ export default async function CompaniesPage({ searchParams }: CompaniesPageProps
       </div>
 
       {/* Search and Filter */}
-      <form className="flex flex-col sm:flex-row gap-3">
-        <div className="flex-1">
-          <input
-            type="text"
-            name="search"
-            placeholder="Search companies..."
-            defaultValue={params.search}
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
-        </div>
-        <select
-          name="status"
-          defaultValue={params.status || ''}
-          className="px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-        >
-          <option value="">All Statuses</option>
-          <option value="Target">Target</option>
-          <option value="Researching">Researching</option>
-          <option value="Applying">Applying</option>
-          <option value="Applied">Applied</option>
-          <option value="Interviewing">Interviewing</option>
-          <option value="Offer">Offer</option>
-          <option value="Rejected">Rejected</option>
-          <option value="Archived">Archived</option>
-        </select>
-        <button
-          type="submit"
-          className="px-4 py-2 bg-gray-100 text-gray-900 rounded-lg hover:bg-gray-200"
-        >
-          Search
-        </button>
-      </form>
+      <CompaniesFilters defaultSearch={params.search} defaultStatus={params.status} />
 
       {/* Companies List */}
       {companies.length === 0 ? (

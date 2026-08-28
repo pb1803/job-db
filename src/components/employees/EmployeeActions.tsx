@@ -90,8 +90,26 @@ export default function EmployeeActions({ employee }: EmployeeActionsProps) {
       </div>
 
       {/* Edit Modal */}
-      <Modal isOpen={isEditOpen} onClose={() => { setIsEditOpen(false); setError(''); }} title="Edit Contact">
-        <form onSubmit={handleEdit} className="space-y-4">
+      <Modal
+        isOpen={isEditOpen}
+        onClose={() => { setIsEditOpen(false); setError(''); }}
+        title="Edit Contact"
+        footer={
+          <div className="flex justify-end gap-3">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => { setIsEditOpen(false); setError(''); }}
+            >
+              Cancel
+            </Button>
+            <Button type="submit" form="edit-employee-form" disabled={isLoading}>
+              {isLoading ? 'Saving...' : 'Save Changes'}
+            </Button>
+          </div>
+        }
+      >
+        <form id="edit-employee-form" onSubmit={handleEdit} className="space-y-4">
           <Input
             name="name"
             label="Name"
@@ -107,6 +125,7 @@ export default function EmployeeActions({ employee }: EmployeeActionsProps) {
             name="linkedin_url"
             label="LinkedIn URL"
             type="url"
+            inputMode="url"
             defaultValue={employee.linkedin_url || ''}
           />
           <Input
@@ -134,30 +153,15 @@ export default function EmployeeActions({ employee }: EmployeeActionsProps) {
           {error && (
             <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
           )}
-          <div className="flex justify-end gap-3 pt-4">
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => { setIsEditOpen(false); setError(''); }}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Saving...' : 'Save Changes'}
-            </Button>
-          </div>
         </form>
       </Modal>
 
       {/* Delete Confirmation Modal */}
-      <Modal isOpen={isDeleteOpen} onClose={() => { setIsDeleteOpen(false); setError(''); }} title="Delete Contact">
-        <div className="space-y-4">
-          <p className="text-gray-600">
-            Are you sure you want to delete <strong>{employee.name}</strong>? This will also delete all associated activities.
-          </p>
-          {error && (
-            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
-          )}
+      <Modal
+        isOpen={isDeleteOpen}
+        onClose={() => { setIsDeleteOpen(false); setError(''); }}
+        title="Delete Contact"
+        footer={
           <div className="flex justify-end gap-3">
             <Button
               variant="secondary"
@@ -173,6 +177,15 @@ export default function EmployeeActions({ employee }: EmployeeActionsProps) {
               {isLoading ? 'Deleting...' : 'Delete'}
             </Button>
           </div>
+        }
+      >
+        <div className="space-y-4">
+          <p className="text-slate-600">
+            Are you sure you want to delete <strong>{employee.name}</strong>? This will also delete all associated activities.
+          </p>
+          {error && (
+            <p className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">{error}</p>
+          )}
         </div>
       </Modal>
     </>
