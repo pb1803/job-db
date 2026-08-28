@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
@@ -36,7 +36,15 @@ export default function AddEmployeeButton({ companyId }: AddEmployeeButtonProps)
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [justAdded, setJustAdded] = useState(false);
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const close = () => {
+    setIsOpen(false);
+    setError('');
+    setJustAdded(false);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -58,9 +66,16 @@ export default function AddEmployeeButton({ companyId }: AddEmployeeButtonProps)
     setIsLoading(false);
 
     if (result.success) {
-      setIsOpen(false);
+      // Keep the modal open so several contacts can be added in a row.
+      // The company page behind the modal refreshes to reveal the new contact.
+      formRef.current?.reset();
+      setJustAdded(true);
       setError('');
       router.refresh();
+      // Refocus the name field for fast consecutive entry.
+      requestAnimationFrame(() => {
+        formRef.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      });
     } else {
       setError(result.error || 'Failed to create contact');
     }
@@ -68,32 +83,41 @@ export default function AddEmployeeButton({ companyId }: AddEmployeeButtonProps)
 
   return (
     <>
-      <Button size="sm" onClick={() => setIsOpen(true)}>+ Add Contact</Button>
+      <Button size="sm" onClick={() => { setIsOpen(true); setJustAdded(false); }}>+ Add Contact</Button>
 
       <Modal
         isOpen={isOpen}
-        onClose={() => { setIsOpen(false); setError(''); }}
+        onClose={close}
         title="Add Contact"
         footer={
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-between gap-3">
             <Button
               type="button"
               variant="secondary"
-              onClick={() => { setIsOpen(false); setError(''); }}
+              onClick={close}
             >
-              Cancel
+              Done
             </Button>
             <Button type="submit" form="add-employee-form" disabled={isLoading}>
-              {isLoading ? 'Adding...' : 'Add Contact'}
+              {isLoading ? 'Adding...' : justAdded ? 'Add Another' : 'Add Contact'}
             </Button>
           </div>
         }
       >
-        <form id="add-employee-form" onSubmit={handleSubmit} className="space-y-4">
+        <form id="add-employee-form" ref={formRef} onSubmit={handleSubmit} className="space-y-4">
+          {justAdded && (
+            <div className="flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">
+              <svg className="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth="2" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              Contact added. Add another or tap Done.
+            </div>
+          )}
           <Input
             name="name"
             label="Name"
             required
+            autoFocus={justAdded}
             placeholder="e.g., John Smith"
           />
           <Input

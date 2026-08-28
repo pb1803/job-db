@@ -7,6 +7,9 @@ import type {
   Application,
   DashboardStats,
   FollowUp,
+  RecentActivity,
+  RecentApplication,
+  CompanyActivity,
   CompanyPriority,
   CompanyStatus,
   ContactType,
@@ -499,7 +502,7 @@ export async function getFollowUps(): Promise<FollowUp[]> {
       activity_date,
       next_follow_up,
       notes,
-      employee:employees(name, company:companies(name))
+      employee:employees(name, connection_status, company:companies(name))
     `)
     .not('next_follow_up', 'is', null)
     .order('next_follow_up', { ascending: true });
@@ -526,12 +529,119 @@ export async function getFollowUps(): Promise<FollowUp[]> {
       employee_id: activity.employee_id as string,
       employee_name: (employee?.name as string) ?? 'Unknown',
       company_name: (company?.name as string) ?? 'Unknown',
+      employee_connection_status: (employee?.connection_status as ConnectionStatus) ?? 'Not Contacted',
       activity_type: activity.activity_type as ActivityType,
       activity_date: activity.activity_date as string,
       next_follow_up: activity.next_follow_up as string,
       notes: activity.notes as string | null,
       status,
     } satisfies FollowUp;
+  });
+}
+
+// Recent activities across all companies (dashboard)
+export async function getRecentActivities(limit = 6): Promise<RecentActivity[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('activities')
+    .select(`
+      id,
+      employee_id,
+      activity_type,
+      activity_date,
+      next_follow_up,
+      notes,
+      employee:employees(name, company:companies(id, name))
+    `)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Error fetching recent activities:', error);
+    return [];
+  }
+
+  return (data as Record<string, unknown>[]).map((activity) => {
+    const employee = activity.employee as Record<string, unknown> | undefined;
+    const company = employee?.company as Record<string, unknown> | undefined;
+    return {
+      id: activity.id as string,
+      employee_id: activity.employee_id as string,
+      employee_name: (employee?.name as string) ?? 'Unknown',
+      company_id: (company?.id as string) ?? null,
+      company_name: (company?.name as string) ?? null,
+      activity_type: activity.activity_type as ActivityType,
+      activity_date: activity.activity_date as string,
+      next_follow_up: (activity.next_follow_up as string) ?? null,
+      notes: (activity.notes as string) ?? null,
+    } satisfies RecentActivity;
+  });
+}
+
+// Recent applications across all companies (dashboard)
+export async function getRecentApplications(limit = 6): Promise<RecentApplication[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('applications')
+    .select('id, company_id, job_title, status, application_date, company:companies(name)')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Error fetching recent applications:', error);
+    return [];
+  }
+
+  return (data as Record<string, unknown>[]).map((application) => {
+    const company = application.company as Record<string, unknown> | undefined;
+    return {
+      id: application.id as string,
+      company_id: application.company_id as string,
+      company_name: (company?.name as string) ?? null,
+      job_title: application.job_title as string,
+      status: application.status as ApplicationStatus,
+      application_date: (application.application_date as string) ?? null,
+    } satisfies RecentApplication;
+  });
+}
+
+// Recent activity for a single company (company detail page)
+export async function getCompanyActivity(companyId: string, limit = 8): Promise<CompanyActivity[]> {
+  const supabase = await createClient();
+
+  const { data, error } = await supabase
+    .from('activities')
+    .select(`
+      id,
+      employee_id,
+      activity_type,
+      activity_date,
+      next_follow_up,
+      notes,
+      employee:employees!inner(name, company_id)
+    `)
+    .eq('employee.company_id', companyId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Error fetching company activity:', error);
+    return [];
+  }
+
+  return (data as Record<string, unknown>[]).map((activity) => {
+    const employee = activity.employee as Record<string, unknown> | undefined;
+    return {
+      id: activity.id as string,
+      employee_id: activity.employee_id as string,
+      employee_name: (employee?.name as string) ?? 'Unknown',
+      activity_type: activity.activity_type as ActivityType,
+      activity_date: activity.activity_date as string,
+      next_follow_up: (activity.next_follow_up as string) ?? null,
+      notes: (activity.notes as string) ?? null,
+    } satisfies CompanyActivity;
   });
 }
 

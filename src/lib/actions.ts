@@ -9,6 +9,7 @@ import {
   updateEmployee,
   deleteEmployee,
   createActivity,
+  getEmployee,
   createApplication,
   updateApplication,
   deleteApplication,
@@ -24,6 +25,14 @@ import type {
   ActivityType,
   ApplicationStatus,
 } from '@/lib/types';
+
+// Map common outreach activities to the employee's connection_status.
+const CONNECTION_STATUS_BY_ACTIVITY: Partial<Record<ActivityType, ConnectionStatus>> = {
+  'Request Sent': 'Request Sent',
+  Connected: 'Connected',
+  'Message Sent': 'Message Sent',
+  Replied: 'Replied',
+};
 
 export async function createCompanyAction(formData: {
   name: string;
@@ -240,4 +249,46 @@ export async function deleteApplicationAction(id: string, companyId: string) {
     return { success: true };
   }
   return { success: false, error: 'Failed to delete application' };
+}
+
+// Quick outreach action from the employee page.
+// Creates the activity (with today's date) and keeps the employee's
+// connection_status consistent with the most recent outreach event.
+export async function logQuickActivityAction(
+  employeeId: string,
+  activityType: ActivityType,
+  nextFollowUp?: string
+) {
+  const today = new Date().toISOString().slice(0, 10);
+
+  const activity = await createActivity({
+    employee_id: employeeId,
+    activity_type: activityType,
+    activity_date: today,
+    notes: undefined,
+    next_follow_up: nextFollowUp && nextFollowUp.trim() ? nextFollowUp : undefined,
+  });
+
+  if (!activity) {
+    return { success: false, error: 'Failed to log activity' };
+  }
+
+  const newStatus = CONNECTION_STATUS_BY_ACTIVITY[activityType];
+  let employeeCompanyId: string | undefined;
+
+  const employee = await getEmployee(employeeId);
+  if (employee) {
+    employeeCompanyId = employee.company_id;
+    if (newStatus) {
+      await updateEmployee(employeeId, { connection_status: newStatus });
+    }
+  }
+
+  revalidatePath(`/employees/${employeeId}`);
+  if (employeeCompanyId) {
+    revalidatePath(`/companies/${employeeCompanyId}`);
+  }
+  revalidatePath('/follow-ups');
+  revalidatePath('/');
+  return { success: true, data: activity };
 }

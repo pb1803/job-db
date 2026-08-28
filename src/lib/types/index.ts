@@ -80,9 +80,41 @@ export interface FollowUp {
   employee_id: string;
   employee_name: string;
   company_name: string;
+  employee_connection_status: ConnectionStatus;
   activity_type: ActivityType;
   activity_date: string;
   next_follow_up: string;
   notes: string | null;
   status: 'overdue' | 'today' | 'upcoming';
+}
+
+export interface RecentActivity {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  company_id: string | null;
+  company_name: string | null;
+  activity_type: ActivityType;
+  activity_date: string;
+  next_follow_up: string | null;
+  notes: string | null;
+}
+
+export interface RecentApplication {
+  id: string;
+  company_id: string;
+  company_name: string | null;
+  job_title: string;
+  status: ApplicationStatus;
+  application_date: string | null;
+}
+
+export interface CompanyActivity {
+  id: string;
+  employee_id: string;
+  employee_name: string;
+  activity_type: ActivityType;
+  activity_date: string;
+  next_follow_up: string | null;
+  notes: string | null;
 }

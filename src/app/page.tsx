@@ -1,9 +1,18 @@
-import { getDashboardStats } from '@/lib/db';
+import { getDashboardStats, getFollowUps, getRecentActivities, getRecentApplications } from '@/lib/db';
 import Card from '@/components/ui/Card';
+import StatusBadge from '@/components/ui/StatusBadge';
 import Link from 'next/link';
 
 export default async function DashboardPage() {
-  const stats = await getDashboardStats();
+  const [stats, followUps, recentActivities, recentApplications] = await Promise.all([
+    getDashboardStats(),
+    getFollowUps(),
+    getRecentActivities(5),
+    getRecentApplications(5),
+  ]);
+
+  const overdue = followUps.filter((f) => f.status === 'overdue');
+  const today = followUps.filter((f) => f.status === 'today');
 
   const statCards = [
     { label: 'Total Companies', value: stats.total_companies, href: '/companies', color: 'bg-blue-500' },
@@ -25,7 +34,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
         {statCards.map((stat) => (
           <Link key={stat.label} href={stat.href}>
             <Card className="p-4 hover:shadow-md transition-shadow">
@@ -40,22 +49,99 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="mt-8">
-        <h2 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Link
-            href="/companies"
-            className="flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          >
-            View Companies
-          </Link>
-          <Link
-            href="/follow-ups"
-            className="flex items-center justify-center px-4 py-3 border border-gray-300 rounded-lg shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50"
-          >
-            Check Follow-ups
-          </Link>
-        </div>
+      {/* Action items */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {/* Today's follow-ups */}
+        <Card className="p-4 border-orange-200">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-orange-700">Do Today</h2>
+            <Link href="/follow-ups" className="text-sm text-orange-600 hover:underline">View all</Link>
+          </div>
+          {today.length === 0 ? (
+            <p className="text-sm text-gray-500">Nothing due today. 🎉</p>
+          ) : (
+            <ul className="space-y-2">
+              {today.slice(0, 4).map((f) => (
+                <li key={f.id}>
+                  <Link href={`/employees/${f.employee_id}`} className="flex items-center justify-between gap-2 text-sm hover:underline">
+                    <span className="min-w-0 truncate">
+                      <span className="font-medium text-gray-900">{f.employee_name}</span>
+                      <span className="text-gray-500"> · {f.company_name}</span>
+                    </span>
+                    <StatusBadge type="connection" value={f.employee_connection_status} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Overdue follow-ups */}
+        <Card className="p-4 border-red-200">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-base font-semibold text-red-700">Overdue</h2>
+            <Link href="/follow-ups" className="text-sm text-red-600 hover:underline">View all</Link>
+          </div>
+          {overdue.length === 0 ? (
+            <p className="text-sm text-gray-500">No overdue follow-ups.</p>
+          ) : (
+            <ul className="space-y-2">
+              {overdue.slice(0, 4).map((f) => (
+                <li key={f.id}>
+                  <Link href={`/employees/${f.employee_id}`} className="flex items-center justify-between gap-2 text-sm hover:underline">
+                    <span className="min-w-0 truncate">
+                      <span className="font-medium text-gray-900">{f.employee_name}</span>
+                      <span className="text-gray-500"> · {f.company_name}</span>
+                    </span>
+                    <span className="text-xs text-red-600 font-medium whitespace-nowrap">
+                      {new Date(f.next_follow_up).toLocaleDateString()}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Recently contacted */}
+        <Card className="p-4">
+          <h2 className="text-base font-semibold text-gray-900 mb-3">Recently Contacted</h2>
+          {recentActivities.length === 0 ? (
+            <p className="text-sm text-gray-500">No activity logged yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {recentActivities.map((a) => (
+                <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
+                  <Link href={`/employees/${a.employee_id}`} className="min-w-0 truncate hover:underline">
+                    <span className="font-medium text-gray-900">{a.employee_name}</span>
+                    <span className="text-gray-500"> · {a.activity_type}</span>
+                  </Link>
+                  <StatusBadge type="connection" value={a.activity_type} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+
+        {/* Recent applications */}
+        <Card className="p-4">
+          <h2 className="text-base font-semibold text-gray-900 mb-3">Recent Applications</h2>
+          {recentApplications.length === 0 ? (
+            <p className="text-sm text-gray-500">No applications yet.</p>
+          ) : (
+            <ul className="space-y-2">
+              {recentApplications.map((app) => (
+                <li key={app.id} className="flex items-center justify-between gap-2 text-sm">
+                  <Link href={`/companies/${app.company_id}`} className="min-w-0 truncate hover:underline">
+                    <span className="font-medium text-gray-900">{app.job_title}</span>
+                    <span className="text-gray-500"> · {app.company_name}</span>
+                  </Link>
+                  <StatusBadge type="application" value={app.status} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
       </div>
     </div>
   );
