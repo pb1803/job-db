@@ -27,20 +27,24 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">Dashboard</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Overview of your job search progress
-        </p>
-      </div>
+      <header className="rounded-3xl bg-slate-900 p-5 text-white sm:p-8">
+        <p className="text-xs font-semibold uppercase tracking-widest text-blue-300">Career workspace</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight">Your next opportunity</h1>
+        <p className="mt-2 text-sm text-slate-300">Manage relationships, applications and follow-ups in one place.</p>
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link href="/companies" className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900">Manage contacts</Link>
+          <Link href="/applications" className="rounded-xl bg-slate-700 px-4 py-3 text-sm font-semibold">Applications</Link>
+          <Link href="/backup" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-semibold">Back up data</Link>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {statCards.map((stat) => (
           <Link key={stat.label} href={stat.href}>
-            <Card className="p-4 hover:shadow-md transition-shadow">
+            <Card className="h-full p-4 hover:shadow-md transition-shadow">
               <div className="flex items-center">
-                <div className={`p-2 rounded-lg ${stat.color}`}>
-                  <span className="text-white text-lg font-bold">{stat.value}</span>
+                <div className="flex items-center gap-2">
+                  <span className={`h-2.5 w-2.5 rounded-full ${stat.color}`} /><span className="text-3xl font-bold tabular-nums text-slate-900">{stat.value}</span>
                 </div>
               </div>
               <p className="mt-2 text-sm font-medium text-gray-600">{stat.label}</p>
