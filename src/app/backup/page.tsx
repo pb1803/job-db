@@ -46,6 +46,16 @@ export default function BackupPage() {
     } catch { setMessage('Could not create a complete backup. Your previous backup is unchanged. Try again.'); }
     finally { setBusy(false); }
   }
+  async function restore(file: File) {
+    if (!window.confirm('Import missing records from this backup? Existing records will not be overwritten.')) return;
+    setBusy(true); setMessage('');
+    try {
+      const response = await fetch('/api/backup/restore', {method:'POST',headers:{'Content-Type':'application/json'},body:await file.text()});
+      if(!response.ok) throw new Error();
+      setMessage('Backup imported. Existing records were preserved.');
+    } catch {setMessage('Import failed. No partial import was saved.');}
+    finally {setBusy(false);}
+  }
   return <section className="mx-auto max-w-2xl space-y-6">
     <header><p className="text-sm font-semibold text-blue-600">YOUR DATA, YOUR CONTROL</p><h1 className="mt-2 text-3xl font-bold tracking-tight">Backup center</h1><p className="mt-2 text-slate-600">Save a complete copy of your career records whenever you want.</p></header>
     <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
@@ -57,5 +67,6 @@ export default function BackupPage() {
       <p role="status" className="text-sm text-slate-600">{message}</p>
       <p className="text-xs text-slate-500">Your browser may save a numbered copy rather than overwrite the old file. Keep backups private: they contain personal contact information.</p>
     </div>
+  <div className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3"><h2 className="text-xl font-semibold">Restore missing records</h2><p className="text-sm text-slate-600">Choose a Job DB JSON backup. Existing IDs are skipped, never overwritten.</p><input type="file" accept=".json,application/json" disabled={busy} onChange={e=>{const file=e.target.files?.[0];if(file)void restore(file);e.target.value='';}} className="block w-full text-sm"/></div>
   </section>;
 }
