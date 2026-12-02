@@ -9,6 +9,7 @@ const navItems = [
   { href: '/companies', label: 'Companies', short: 'Companies', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4' },
   { href: '/follow-ups', label: 'Follow-ups', short: 'Follow', icon: 'M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z' },
   { href: '/applications', label: 'Applications', short: 'Apps', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z' },
+  { href: '/backup', label: 'Backups', short: 'Backup', icon: 'M12 3v12m-5-5l5 5 5-5M4 16v4h16v-4' },
 ];
 
 function isActive(pathname: string, href: string) {
@@ -68,7 +69,7 @@ export default function Navigation() {
 
       {/* Mobile Navigation */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]">
-        <div className="grid grid-cols-4 h-16">
+        <div className="grid grid-cols-5 h-16">
           {navItems.map((item) => {
             const active = isActive(pathname, item.href);
             return (
