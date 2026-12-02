@@ -34,7 +34,7 @@ export default async function DashboardPage() {
         <div className="mt-5 flex flex-wrap gap-2">
           <Link href="/companies" className="rounded-xl bg-white px-4 py-3 text-sm font-semibold text-slate-900">Manage contacts</Link>
           <Link href="/applications" className="rounded-xl bg-slate-700 px-4 py-3 text-sm font-semibold">Applications</Link>
-          <Link href="/backup" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-semibold">Back up data</Link>
+          <Link href="/search" className="rounded-xl bg-slate-700 px-4 py-3 text-sm font-semibold">Search workspace</Link><Link href="/backup" className="rounded-xl border border-slate-500 px-4 py-3 text-sm font-semibold">Back up data</Link>
         </div>
       </header>
 
