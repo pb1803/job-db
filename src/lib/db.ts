@@ -455,43 +455,15 @@ export async function deleteApplication(id: string): Promise<boolean> {
 // Dashboard Stats
 export async function getDashboardStats(): Promise<DashboardStats> {
   const supabase = await createClient();
-
-  const [
-    companiesResult,
-    employeesResult,
-    requestsResult,
-    connectionsResult,
-    followUpsResult,
-    activeAppsResult,
-    interviewsResult,
-    offersResult,
-  ] = await Promise.all([
-    supabase.from('companies').select('id', { count: 'exact', head: true }),
-    supabase.from('employees').select('id', { count: 'exact', head: true }),
-    supabase.from('activities').select('id', { count: 'exact', head: true }).eq('activity_type', 'Request Sent'),
-    supabase.from('employees').select('id', { count: 'exact', head: true }).eq('connection_status', 'Connected'),
-    supabase.from('activities').select('id', { count: 'exact', head: true }).not('next_follow_up', 'is', null).lte('next_follow_up', new Date().toLocaleDateString('en-CA')),
-    supabase.from('applications').select('id', { count: 'exact', head: true }).in('status', ['Interested', 'Applied', 'OA', 'Interview']),
-    supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'Interview'),
-    supabase.from('applications').select('id', { count: 'exact', head: true }).eq('status', 'Offer'),
-  ]);
-
-  return {
-    total_companies: companiesResult.count ?? 0,
-    total_employees: employeesResult.count ?? 0,
-    requests_sent: requestsResult.count ?? 0,
-    connections: connectionsResult.count ?? 0,
-    pending_follow_ups: followUpsResult.count ?? 0,
-    active_applications: activeAppsResult.count ?? 0,
-    interviews: interviewsResult.count ?? 0,
-    offers: offersResult.count ?? 0,
-  };
+  const { data, error } = await supabase.rpc('job_db_stats');
+  if (error || !data) throw new Error('Unable to load dashboard statistics');
+  return data as DashboardStats;
 }
 
 // Follow-ups
 export async function getFollowUps(): Promise<FollowUp[]> {
   const supabase = await createClient();
-  const today = new Date().toLocaleDateString('en-CA'); // YYYY-MM-DD in local timezone
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); // YYYY-MM-DD in local timezone
 
   const { data, error } = await supabase
     .from('activities')
